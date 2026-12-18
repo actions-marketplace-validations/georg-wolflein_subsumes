@@ -145,11 +145,24 @@ class TestUnknown:
 
 
 class TestSchemaError:
+    def test_errors_with_the_same_fields_are_distinct_exceptions(self) -> None:
+        first = SchemaError("a", "#/type", "invalid type")
+        second = SchemaError("a", "#/type", "invalid type")
+        assert first != second
+        assert len({first, second}) == 2
+
+    @pytest.mark.parametrize("minimum", ["zero", math.inf])
+    def test_keyword_and_conversion_errors_use_the_same_uri_fragment(self, minimum: Json) -> None:
+        with pytest.raises(SchemaError) as raised:
+            subsumes({"properties": {"a b/c~%#é": {"minimum": minimum}}}, True)
+        assert raised.value.location == "#/properties/a%20b~1c~0%25%23%C3%A9/minimum"
+
     def test_a_value_that_is_no_schema_has_no_location(self) -> None:
         with pytest.raises(SchemaError) as raised:
             subsumes(INTEGER, "integer")
         assert raised.value.side == "b"
         assert raised.value.location is None
+        assert raised.value.detail == "is neither an object nor a boolean"
         assert str(raised.value) == "schema B is neither an object nor a boolean"
 
     @pytest.mark.parametrize(
@@ -165,7 +178,7 @@ class TestSchemaError:
             subsumes(schema, True)
         assert raised.value.side == "a"
         assert raised.value.location == location
-        assert str(raised.value).startswith(f"{location} in schema A ")
+        assert str(raised.value) == f"{location} in schema A {raised.value.detail}"
 
     def test_it_is_a_value_error(self) -> None:
         with pytest.raises(ValueError, match="neither an object nor a boolean"):
@@ -226,20 +239,19 @@ class TestNoJsonValue:
             ),
         ],
     )
-    def test_a_value_that_json_does_not_have_is_a_value_error(
+    def test_a_value_that_json_does_not_have_is_a_schema_error(
         self, schema: Json, message: str
     ) -> None:
-        with pytest.raises(ValueError, match=message) as raised:
+        with pytest.raises(SchemaError, match=message):
             subsumes(True, schema)
-        assert not isinstance(raised.value, SchemaError)
 
     def test_a_schema_is_nested_127_deep_at_most(self) -> None:
         assert subsumes(nested(126), nested(126))
-        with pytest.raises(ValueError, match="in schema A is nested more than 127 deep"):
+        with pytest.raises(SchemaError, match="in schema A is nested more than 127 deep"):
             subsumes(nested(127), True)
 
     def test_a_schema_far_deeper_raises_and_does_not_crash(self) -> None:
-        with pytest.raises(ValueError, match="is nested more than 127 deep"):
+        with pytest.raises(SchemaError, match="is nested more than 127 deep"):
             subsumes(True, nested(200_000))
 
 
