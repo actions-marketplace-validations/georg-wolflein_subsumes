@@ -11,7 +11,7 @@
   <a href="https://docs.rs/subsumes"><img src="https://img.shields.io/docsrs/subsumes" alt="docs.rs"></a>
   <a href="https://pypi.org/project/subsumes/"><img src="https://img.shields.io/pypi/v/subsumes.svg" alt="PyPI"></a>
   <a href="https://github.com/georg-wolflein/subsumes/actions/workflows/ci.yml"><img src="https://github.com/georg-wolflein/subsumes/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
+  <a href="https://github.com/georg-wolflein/subsumes/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
 </p>
 
 A fast, sound JSON Schema inclusion checker for **Rust** and **Python**: **does schema A accept every instance valid under schema B?**
@@ -188,4 +188,4 @@ A `No` always includes a representable counterexample. If the only counterexampl
 
 ## License
 
-Licensed under the MIT License ([LICENSE](LICENSE)).
+Licensed under the [MIT License](https://github.com/georg-wolflein/subsumes/blob/main/LICENSE).
