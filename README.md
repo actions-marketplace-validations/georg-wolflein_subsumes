@@ -10,6 +10,7 @@
   <a href="https://crates.io/crates/subsumes"><img src="https://img.shields.io/crates/v/subsumes.svg" alt="crates.io"></a>
   <a href="https://docs.rs/subsumes"><img src="https://img.shields.io/docsrs/subsumes" alt="docs.rs"></a>
   <a href="https://pypi.org/project/subsumes/"><img src="https://img.shields.io/pypi/v/subsumes.svg" alt="PyPI"></a>
+  <a href="https://github.com/marketplace/actions/subsumes"><img src="https://img.shields.io/github/v/release/georg-wolflein/subsumes?label=github%20marketplace" alt="GitHub Marketplace"></a>
   <a href="https://github.com/georg-wolflein/subsumes/actions/workflows/ci.yml"><img src="https://github.com/georg-wolflein/subsumes/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/georg-wolflein/subsumes/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
 </p>
@@ -124,6 +125,19 @@ After `pip install subsumes`, run `subsumes` or `python -m subsumes` directly. O
 Both commands report whether the new schema still accepts every old instance (backward) and whether the old schema accepts every new instance (forward). Choose which to require with `--compatibility backward` (the default), `forward`, `full` or `none`. Use `--unknown warn` to allow undecided checks.
 
 Exit code `0` means the requirements passed, `1` means a compatibility requirement failed, and `2` means an input or execution error.
+
+### GitHub Action
+
+Check schema changes in CI with the [GitHub Action](https://github.com/marketplace/actions/subsumes):
+
+```yaml
+- uses: actions/checkout@v7
+- uses: georg-wolflein/subsumes@v0.6.0
+  with:
+    files: schemas/**/*.json
+```
+
+The action compares matching schemas against the pull request base (or previous commit on push), annotates failures, and writes a job summary. Set `comment: true` (with `pull-requests: write`) to also post the report as a PR comment. See [`action.yml`](https://github.com/georg-wolflein/subsumes/blob/main/action.yml) for all inputs (`compatibility`, `unknown`, `regex-dialect`, `base`, `budget`).
 
 ## Verdicts and configuration
 
